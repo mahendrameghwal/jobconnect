@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FaRegCheckCircle } from "react-icons/fa";
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useGetSubscriptionStatusQuery } from '../../../app/api/PaymentApi';
+import { useGetSubscriptionStatusQuery } from '../../../../app/api/PaymentApi';
 import Loader from '../../../components/Loader';
 
 const Successpage = () => {
