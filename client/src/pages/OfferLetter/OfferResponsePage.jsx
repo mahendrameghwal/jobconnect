@@ -13,7 +13,7 @@ import {
   ClockCircleOutlined,
   FileTextOutlined,
   UserOutlined,
-  CompanyOutlined,
+  BankOutlined,
   DollarOutlined,
   EnvironmentOutlined,
   CalendarOutlined,
@@ -230,7 +230,7 @@ const OfferResponsePage = ({ action }) => {
                   </h3>
                   <div className="space-y-3 text-sm">
                     <div className="flex items-center gap-2">
-                      <CompanyOutlined className="text-gray-400" />
+                      <BankOutlined className="text-gray-400" />
                       <span className="text-gray-600 dark:text-gray-400">Company:</span>
                       <span className="text-gray-900 dark:text-white font-medium">
                         {offerLetter.dynamicData?.companyName}
