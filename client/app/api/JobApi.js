@@ -10,14 +10,11 @@ export const jobApi = createApi({
   tagTypes: ['job'],
   endpoints: (builder) => ({
     searchJobs: builder.query({
-      query: (searchparams) => {
-        return {
-          url: '/post/search',
-          method: 'GET',
-          params: searchparams,
-          transformResponse: (jobs) => jobs.reverse(),
-        };
-      },
+      query: (searchparams) => ({
+        url: '/post/search',
+        method: 'GET',
+        params: searchparams,
+      }),
       providesTags: ['job'],
     }),
     getJobById: builder.query({

@@ -155,6 +155,11 @@ const SearchJobPost = asyncHandler(async (req, res, next) => {
          joblevel,
          salary,
          sort,
+         page,
+         limit,
+         search,
+         datePosted,
+         orgId,
       } = req.query;
       let query = {};
 
@@ -188,6 +193,27 @@ const SearchJobPost = asyncHandler(async (req, res, next) => {
       if (joblevel) {
          query.joblevel = { $regex: new RegExp(joblevel, 'i') };
       }
+      if (orgId) {
+         query.orgname = orgId;
+      }
+      if (search) {
+         query.$or = [
+            { title: { $regex: new RegExp(search, 'i') } },
+            { category: { $regex: new RegExp(search, 'i') } },
+            { shortdesc: { $regex: new RegExp(search, 'i') } },
+            { skills: { $in: [new RegExp(search, 'i')] } }
+         ];
+      }
+      if (datePosted) {
+         const now = new Date();
+         if (datePosted === '24h' || datePosted === 'today') {
+            query.createdAt = { $gte: new Date(now.getTime() - 24 * 60 * 60 * 1000) };
+         } else if (datePosted === 'week') {
+            query.createdAt = { $gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000) };
+         } else if (datePosted === 'month') {
+            query.createdAt = { $gte: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000) };
+         }
+      }
 
       // Default to newest first if not specified
       let sortBy = { createdAt: -1 };
@@ -196,15 +222,28 @@ const SearchJobPost = asyncHandler(async (req, res, next) => {
       } else if (sort === 'newest') {
          sortBy = { createdAt: -1 };
       }
-      const jobPosts = await Job.find(query).populate('orgname').sort(sortBy);
 
-      if (!jobPosts || jobPosts.length === 0) {
-         return res
-            .status(404)
-            .json({ message: 'No job posts found with the given criteria' });
-      }
+      // Pagination
+      const currentPage = parseInt(page, 10) || 1;
+      const currentLimit = parseInt(limit, 10) || 12;
+      const skip = (currentPage - 1) * currentLimit;
 
-      return res.status(200).json(jobPosts);
+      const totalJobs = await Job.countDocuments(query);
+      const jobPosts = await Job.find(query)
+         .populate('orgname')
+         .sort(sortBy)
+         .skip(skip)
+         .limit(currentLimit);
+
+      const totalPages = Math.ceil(totalJobs / currentLimit);
+
+      return res.status(200).json({
+         jobs: jobPosts,
+         currentPage,
+         totalPages,
+         totalJobs,
+         limit: currentLimit,
+      });
    } catch (err) {
       next(err);
    }
