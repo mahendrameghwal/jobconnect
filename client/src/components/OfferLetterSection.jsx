@@ -9,6 +9,7 @@ import {
   UserOutlined,
   BarChartOutlined,
   SendOutlined,
+  PlusOutlined,
 } from '@ant-design/icons';
 
 const OfferLetterSection = ({ isOrg, currentUser }) => {
