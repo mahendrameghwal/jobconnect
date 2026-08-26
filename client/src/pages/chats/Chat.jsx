@@ -120,7 +120,7 @@ const Chat = () => {
   );
 
   return (
-    <section className="flex flex-row  ">
+    <section className="flex flex-row h-[calc(100vh-58px)] w-full overflow-hidden bg-white dark:bg-gray-950">
       {isChecked ?(
         <Allchats
           recipient={recipient}

@@ -1,8 +1,8 @@
-import React, { Fragment, memo } from 'react';
+import React, { memo } from 'react';
 import { FaRegUser } from 'react-icons/fa';
 import { IoSendOutline } from 'react-icons/io5';
 import TimeAgo from './Useformattime';
-import { IoTrashOutline } from "react-icons/io5";
+
 const SingleChat = ({
   isChecked,
   newMessage,
@@ -15,124 +15,130 @@ const SingleChat = ({
   OnlineUser,
   messagesEndRef
 }) => {
-
+  const isOnline = OnlineUser?.includes(userInfo?._id);
 
   return (
-    <section className="flex snap-none relative flex-col items-center justify-end w-full min-h-screen   text-gray-800">
-   {
-    !userInfo && <span className='absolute top-1/2 text-gray-400 -translate-x-1/2 left-1/2 '>No user Found</span>
-   }
-
-     {
-      userInfo && (
-        <div className=" w-full  dark:bg-gray-900/30 dark:border-gray-600 bg-gray-100 cursor-pointer  p-2 shadow-md  border-gray-200 border flex items-center">
-        {
-            <div className="relative border border-slate-500/50 p-2 rounded-full">
-            {userInfo?.avtar ? (
-              <img
-                src={userInfo?.avtar}
-                className="w-8  h-8 max-md:w-6 max-md:h-6"
-              />
-            ) : (
-              <FaRegUser className="w-8 dark:text-gray-200  h-8 max-md:w-6 max-md:h-6  " />
-            )}
-
-
-            {
-          OnlineUser?.map(UserId => UserId === userInfo?._id && <span key={UserId} className="absolute bottom-1 right-0 w-2 h-2 bg-green-500 text-sm text-green-500 rounded-full"></span> )
-
-            }
-    
-
-              
-           
-          </div>
-        }
-        <div className="flex-1 mx-2">
-          <h2 className="text-sm dark:text-white font-normal">
-          
-            {userInfo?._id ===currentUserId  ? 'You' :userInfo?.orgname || userInfo?.fullname}
-          </h2>
+    <section className={`flex snap-none relative flex-col justify-between flex-1 h-full text-gray-800 overflow-hidden ${isChecked ? 'max-md:hidden' : 'max-md:flex'}`}>
+      {!userInfo && (
+        <div className="absolute inset-0 flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+          <span className="text-gray-400 font-medium">No user selected</span>
         </div>
+      )}
 
-        <label>
-          <div className="w-8 h-10 cursor-pointer  -ml-2 flex flex-col items-center justify-center">
-            <input
-              type="checkbox"
-              checked={isChecked}
-              onChange={handleCheckboxChange}
-              className="hidden peer"
-            />
-            <div
-              className="w-[50%] h-[3px] dark:bg-white bg-black rounded-sm transition-all 
-              duration-300 origin-left translate-y-[0.45rem] peer-checked:rotate-[-45deg]"
-            ></div>
-            <div
-              className="w-[50%] h-[2px] dark:bg-white bg-black rounded-md transition-all 
-              duration-300 origin-center peer-checked:hidden"
-            ></div>
-            <div
-              className="w-[50%] h-[3px] dark:bg-white bg-black rounded-md transition-all 
-              duration-300 origin-left -translate-y-[0.45rem] peer-checked:rotate-[45deg]"
-            ></div>
-          </div>
-        </label>
-      </div>
-      )
-     }
+      {userInfo && (
+        <>
+          {/* Header */}
+          <div className="w-full dark:bg-gray-900/50 bg-gray-100 border-b border-gray-200 dark:border-gray-700 p-3 shadow-sm flex items-center justify-between z-10">
+            <div className="flex items-center gap-x-3">
+              <div className="relative">
+                {userInfo?.avtar ? (
+                  <img
+                    src={userInfo?.avtar}
+                    className="w-10 h-10 rounded-full object-cover border border-gray-300 dark:border-gray-600"
+                    alt={userInfo?.fullname || 'Avatar'}
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-800 flex items-center justify-center border border-gray-300 dark:border-gray-700">
+                    <FaRegUser className="w-5 h-5 text-gray-500 dark:text-gray-300" />
+                  </div>
+                )}
+                {isOnline && (
+                  <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-gray-900 rounded-full"></span>
+                )}
+              </div>
+              <div>
+                <h2 className="text-sm dark:text-white font-semibold text-gray-800 leading-snug">
+                  {userInfo?._id === currentUserId ? 'You' : userInfo?.orgname || userInfo?.fullname}
+                </h2>
+                <p className="text-[10px] text-gray-500 dark:text-gray-400 font-medium mt-0.5">
+                  {isOnline ? 'Online' : 'Offline'}
+                </p>
+              </div>
+            </div>
 
-      {
-        userInfo && (
-          <div className="flex flex-col  flex-grow w-full bg-blue-100 dark:bg-gray-800   shadow-xl  overflow-hidden">
-        <div className="flex flex-col flex-grow h-0 p-4 overflow-auto">
-        
-        {
-          messages?.length <1 && <span className='flex justify-center text-gray-400 min-h-80 items-center'>No message between both of you</span>
-        }
-          {messages &&
-            messages?.length > 0 &&
-            messages.map(({ message, createdAt, sender, _id }) => (
-             <div key={_id}>
-             <div   >
-             <div>
-               <div  className={`flex  my-2 space-x-3 w-2/5 max-md:w-10/12 ${currentUserId=== sender && `ml-auto justify-end`}`}>
-                 <div  className={ `  ${currentUserId=== sender ?`msg-own bg-slate-300/90  rounded-l-xl rounded-br-xl`:`msg-other bg-[#007dfc] rounded-r-xl rounded-bl-xl ` } border dark:border-gray-600 w-full relative p-4 max-md:p-3   `}>
-                   <p className={ ` ${currentUserId=== sender ?` text-gray-800/90 `:` text-white ` } text-sm max-md:text-xs font-medium`}>{message}</p>
-                   <small className={`${currentUserId=== sender ?`bg-slate-300/90 text-gray-800/90 `:`bg-[#007dfc] text-gray-100/70 ` } absolute bottom-0.5 right-3 text-xs  leading-none`}>
-                     {createdAt && <TimeAgo timestamp={createdAt} />}
-                   </small>
-                   <IoTrashOutline size={20} className='absolute hidden left-5 cursor-pointer hover:text-red-600 -bottom-2'/>
-                 </div>
-               </div>
-               </div>
-             </div>
-             <div ref={messagesEndRef} />
-             
-             </div>
-            ))}
-            
-        </div>
-        <div className="w-full mx-auto">
-       
-          <form
-            onSubmit={sendMessage}
-            className="flex items-center justify-between px-4 py-2 bg-white "
-          >
-            <textarea
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              className="flex-1 resize-none focus:outline-none bg-transparent text-gray-800 placeholder-gray-600 text-sm leading-relaxed"
-              rows="2"
-              placeholder="Type your message..."
-            ></textarea>
-            <button className="ml-3 flex bg-custom-blue/90 items-center gap-x-2 border px-2 text-white  transition-colors duration-300 focus:outline-none">
-              send <IoSendOutline className="w-5 h-8" />
+            {/* Sidebar toggle button */}
+            <button
+              onClick={handleCheckboxChange}
+              className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition-colors"
+              aria-label="Toggle user list"
+            >
+              <div className="w-5 h-4 flex flex-col justify-between items-center relative">
+                <span className={`w-5 h-[2px] bg-gray-600 dark:bg-gray-300 rounded transition-all duration-300 origin-center ${
+                  isChecked ? 'rotate-45 translate-y-[7px]' : ''
+                }`}></span>
+                <span className={`w-5 h-[2px] bg-gray-600 dark:bg-gray-300 rounded transition-all duration-300 ${
+                  isChecked ? 'opacity-0' : ''
+                }`}></span>
+                <span className={`w-5 h-[2px] bg-gray-600 dark:bg-gray-300 rounded transition-all duration-300 origin-center ${
+                  isChecked ? '-rotate-45 -translate-y-[7px]' : ''
+                }`}></span>
+              </div>
             </button>
-          </form>
-        </div>
-      </div>
-        )
-      }
+          </div>
+
+          {/* Messages List */}
+          <div className="flex-1 p-4 overflow-y-auto chat-scrollbar bg-blue-50/30 dark:bg-gray-850 flex flex-col gap-y-1">
+            {(!messages || messages.length < 1) && (
+              <div className="flex justify-center items-center h-full min-h-[250px]">
+                <span className="text-gray-400 dark:text-gray-500 text-sm font-medium">No messages between both of you</span>
+              </div>
+            )}
+            
+            {messages && messages.length > 0 && messages.map(({ message, createdAt, sender, _id }) => {
+              const isOwn = currentUserId === sender;
+              return (
+                <div key={_id} className={`flex w-full ${isOwn ? 'justify-end' : 'justify-start'} my-1`}>
+                  <div className={`relative px-4 py-2 text-sm shadow-sm border dark:border-gray-700/50 max-w-[70%] max-md:max-w-[85%] rounded-2xl ${
+                    isOwn
+                      ? 'msg-own bg-slate-200/90 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-tr-none'
+                      : 'msg-other bg-[#007dfc] text-white rounded-tl-none'
+                  }`}>
+                    {/* pr-12 ensures space for absolute timestamp at the bottom right */}
+                    <p className="font-normal leading-relaxed pr-12 break-words">
+                      {message}
+                    </p>
+                    <span className={`text-[9px] absolute bottom-1 right-2 ${
+                      isOwn ? 'text-gray-500 dark:text-gray-400' : 'text-blue-100/80'
+                    }`}>
+                      {createdAt && <TimeAgo timestamp={createdAt} />}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Input Form Footer */}
+          <div className="w-full border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-3">
+            <form
+              onSubmit={sendMessage}
+              className="flex items-center gap-x-3 bg-gray-50 dark:bg-gray-800 rounded-lg px-4 py-2 border border-gray-200 dark:border-gray-700 focus-within:border-blue-500 dark:focus-within:border-blue-500 transition-colors"
+            >
+              <textarea
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                className="flex-1 resize-none focus:outline-none bg-transparent text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 text-sm leading-relaxed py-1.5"
+                rows="1"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage(e);
+                  }
+                }}
+                placeholder="Type your message..."
+              ></textarea>
+              <button
+                type="submit"
+                disabled={!newMessage.trim()}
+                className="flex-shrink-0 bg-[#007dfc] hover:bg-[#0d75dd] disabled:bg-gray-300 dark:disabled:bg-gray-700 text-white disabled:text-gray-400 dark:disabled:text-gray-500 p-2 rounded-full transition-all duration-200 focus:outline-none flex items-center justify-center"
+              >
+                <IoSendOutline className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        </>
+      )}
     </section>
   );
 };

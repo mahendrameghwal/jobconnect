@@ -59,6 +59,10 @@
   right: -10px;
 }
 
+.dark .msg-own::after {
+  border-color: transparent transparent transparent #374151;
+}
+
 .msg-own:after {
   position: absolute;
   content: "";
